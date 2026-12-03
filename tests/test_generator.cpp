@@ -61,6 +61,10 @@ int main(int argc, char** argv) {
         o.presetIndex = static_cast<int>(i);
         o.seed = 12345;
         o.sideDecor = true;
+        // This test checks palette-trigger serialization explicitly; the new
+        // default keeps Theme Colors off to preserve existing level channels.
+        o.colors = true;
+        o.recolorLayout = true;
         auto a = generate(layout, o);
         auto b = generate(layout, o);   // determinism check
 
