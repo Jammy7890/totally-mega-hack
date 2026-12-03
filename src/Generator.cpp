@@ -74,14 +74,17 @@ void putFixed(std::string& s, float v, int decimals) {
 // --- builds the object strings ----------------------------------------------
 class Emitter {
 public:
-    Emitter(int baseChannel, int editorLayer, int cap)
-        : m_base(baseChannel), m_layer(editorLayer), m_cap(cap) {}
+    Emitter(int baseChannel, int editorLayer, int cap, bool useColors)
+        : m_base(baseChannel), m_layer(editorLayer), m_cap(cap), m_useColors(useColors) {}
 
     bool full() const { return m_objects >= m_cap; }
     int objects() const { return m_objects; }
     int triggers() const { return m_triggers; }
 
     int channel(Slot s) const {
+        // Without Theme Colors, retain each asset's built-in/default colors.
+        // Do not point objects at custom channels that have no color triggers.
+        if (!m_useColors) return 0;
         switch (s) {
             case Slot::Primary:   return m_base + 0;
             case Slot::Secondary: return m_base + 1;
@@ -180,6 +183,7 @@ private:
     }
 
     int m_base, m_layer, m_cap;
+    bool m_useColors = false;
     int m_objects = 0, m_triggers = 0, m_curCount = 0;
     std::string m_cur;
     std::vector<std::string> m_chunks;
@@ -239,43 +243,40 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
 
     Rng rng(opt.seed);
     int cap = std::max(100, opt.maxObjects);
-    Emitter em(opt.baseChannel, opt.editorLayer, cap);
+    Emitter em(opt.baseChannel, opt.editorLayer, cap, opt.colors);
 
-    // ---- 2. On-block decoration: one visible motif on EVERY normal block ----
-    // These are small non-solid decoration objects already used by the built-in
-    // presets. They are placed over the face of the block on T1, not behind it.
-    // This is the main "decorate the layout" pass; it deliberately does not
-    // modify or remove any pre-existing objects.
+    // ---- 2. On-block decoration: one proper surface detail per normal block ----
+    // Use regular decorative assets rather than tiny pulsing symbols. They sit
+    // on the existing block face and never replace the underlying solid block.
     if (opt.blockDetails) {
-        static constexpr int kBlockMotifs[] = {1764, 1767, 148, 149, 150, 53, 54};
-        static constexpr int kMicroMotifs[] = {1764, 1767};
-        // First pass: one main motif per source block. Do this before any
-        // optional accents so the safety cap cannot leave later blocks blank.
+        static constexpr int kBlockMotifs[] = {113, 114, 115, 233, 245};
+        static constexpr int kMicroMotifs[] = {1764, 1765, 1766, 1767, 1768};
+
+        // First pass: one larger surface detail on every source block.
         for (auto c : src) {
             if (em.full()) break;
             float cx = c.x * CELL + CELL * 0.5f;
             float cy = c.y * CELL + CELL * 0.5f;
             int motif = kBlockMotifs[rng.next() % (sizeof(kBlockMotifs) / sizeof(kBlockMotifs[0]))];
-            float scale = rng.range(0.48f, 0.76f);
+            float scale = rng.range(0.68f, 0.92f);
             Slot main = opt.colors ? (rng.chance(0.5f) ? Slot::Primary : Slot::Accent) : Slot::None;
             Slot detail = opt.colors ? (rng.chance(0.5f) ? Slot::Secondary : Slot::Light) : Slot::None;
-            if (em.object(motif, cx, cy, rng.range(-8.f, 8.f), scale, false, false,
+            if (em.object(motif, cx, cy, 0.f, scale, false, false,
                           main, detail, 5, 12)) {
                 ++out.blockDetailCount;
             }
         }
 
-        // Second pass: optional micro-highlights after every block has its
-        // guaranteed main motif.
+        // Small symbols are optional accents, not the main block decoration.
         for (auto c : src) {
             if (em.full()) break;
-            if (!rng.chance(0.72f)) continue;
+            if (!rng.chance(0.28f)) continue;
             float cx = c.x * CELL + CELL * 0.5f;
             float cy = c.y * CELL + CELL * 0.5f;
             int micro = kMicroMotifs[rng.next() % (sizeof(kMicroMotifs) / sizeof(kMicroMotifs[0]))];
-            float dx = rng.chance(0.5f) ? -8.f : 8.f;
+            float dx = rng.chance(0.5f) ? -7.f : 7.f;
             float dy = rng.chance(0.5f) ? -7.f : 7.f;
-            em.object(micro, cx + dx, cy + dy, 0.f, rng.range(0.30f, 0.44f),
+            em.object(micro, cx + dx, cy + dy, 0.f, rng.range(0.65f, 0.88f),
                       false, false, opt.colors ? Slot::Light : Slot::None,
                       opt.colors ? Slot::Light : Slot::None, 5, 13);
         }
@@ -339,7 +340,8 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
 
     // ---- 4. Decoration growing out of top surfaces ---------------------------
     if (opt.topDecor && !preset.top.empty()) {
-        float p = std::max(0.78f, scaled(preset.topChance));
+        // Keep surface accents occasional; do not cover almost every platform edge.
+        float p = scaled(preset.topChance * 0.55f);
         for (auto c : src) {
             if (em.full()) break;
             if (!isFree(c.x, c.y + 1)) continue;

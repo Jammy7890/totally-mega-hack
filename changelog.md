@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.3
+- Replaces tiny pulsing block marks with larger surface-decoration assets on normal blocks.
+- Reduces top-edge decoration density so platforms are not covered in repeated accents.
+- Fixes Theme Colors off mode so generated objects no longer reference uninitialized custom channels.
+
+
 ## v0.3.2
 - Fixes Steam installation detection by targeting the game's own `geode\mods` folder before checking AppData.
 - Automatically requests administrator permission when installing into Program Files.

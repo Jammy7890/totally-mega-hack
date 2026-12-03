@@ -133,6 +133,18 @@ int main(int argc, char** argv) {
             ++failures;
         }
 
+        bool hasRealSurfaceMotif = false;
+        for (auto const& chunk : r.chunks) {
+            for (int id : {113, 114, 115, 233, 245}) {
+                if (chunk.find("1," + std::to_string(id) + ",") != std::string::npos)
+                    hasRealSurfaceMotif = true;
+            }
+        }
+        if (!hasRealSurfaceMotif) {
+            std::printf("block details did not use a surface decoration\\n");
+            ++failures;
+        }
+
         // A decoration already present in the level is left out of the source
         // block count; it is not converted, replaced, or deleted by generation.
         auto withExistingDeco = layout;
@@ -141,6 +153,50 @@ int main(int argc, char** argv) {
         if (withDeco.error.size() || withDeco.blockDetailCount != withDeco.sourceCount ||
             withDeco.sourceCount != r.sourceCount) {
             std::printf("existing decoration incorrectly changed block selection\n");
+            ++failures;
+        }
+    }
+
+    // Theme Colors off must not reference uninitialized custom channels 981-986.
+    {
+        Options o;
+        o.colors = false;
+        auto r = generate(layout, o);
+        bool hasUninitializedChannel = false;
+        for (auto const& chunk : r.chunks) {
+            for (int channel = 981; channel <= 986; ++channel) {
+                const std::string main = ",21," + std::to_string(channel);
+                const std::string detail = ",22," + std::to_string(channel);
+                if (chunk.find(main) != std::string::npos ||
+                    chunk.find(detail) != std::string::npos) {
+                    hasUninitializedChannel = true;
+                }
+            }
+        }
+        if (hasUninitializedChannel || r.triggerCount != 0) {
+            std::printf("Theme Colors off still referenced custom channels\\n");
+            ++failures;
+        }
+    }
+
+    // Top accents should be occasional, not forced onto almost every exposed edge.
+    {
+        Options o;
+        o.blockDetails = false;
+        o.outlines = false;
+        o.glow = false;
+        o.topDecor = true;
+        o.groundDecor = false;
+        o.hangDecor = false;
+        o.sideDecor = false;
+        o.props = false;
+        o.background = false;
+        o.colors = false;
+        o.seed = 12345;
+        auto r = generate(layout, o);
+        if (r.error.size() || r.objectCount >= static_cast<int>(r.sourceCount * 0.5f)) {
+            std::printf("top decoration is still too dense: %d / %d\\n",
+                        r.objectCount, r.sourceCount);
             ++failures;
         }
     }

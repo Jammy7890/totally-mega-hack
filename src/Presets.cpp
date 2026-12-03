@@ -491,6 +491,9 @@ bool isDecoId(int id) {
             for (auto const* list : {&p.top, &p.hang, &p.props, &p.bg})
                 for (auto const& piece : *list) s.insert(piece.id);
         }
+        // Register separately generated block-face and micro-detail IDs.
+        for (int id : {113, 114, 115, 233, 245, 1764, 1765, 1766, 1767, 1768})
+            s.insert(id);
         return s;
     }();
     return ids.contains(id);
