@@ -1,0 +1,59 @@
+name: Build Auto Deco
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  generator-tests:
+    name: Test decoration generator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile native tests
+        run: g++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/test_generator.cpp src/Generator.cpp src/Presets.cpp -o test_generator
+      - name: Run native tests
+        run: ./test_generator
+
+  build:
+    name: Build ${{ matrix.config.name }}
+    needs: generator-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - name: Windows
+            os: windows-latest
+            target: Win64
+          - name: macOS
+            os: macos-latest
+            target: MacOS
+          - name: Android32
+            os: ubuntu-latest
+            target: Android32
+          - name: Android64
+            os: ubuntu-latest
+            target: Android64
+    runs-on: ${{ matrix.config.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Geode mod
+        uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          sdk: given
+          target: ${{ matrix.config.target }}
+          combine: true
+
+  package:
+    name: Package builds
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Auto-Deco-Builds
+          path: ${{ steps.build.outputs.build-output }}
