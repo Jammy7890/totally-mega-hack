@@ -33,6 +33,88 @@ function Read-ModMetadata([string]$PackagePath) {
     finally { $archive.Dispose() }
 }
 
+function Find-SteamGeodeModsPath {
+    $steamRoots = @(
+        (Join-Path ([Environment]::GetFolderPath("ProgramFilesX86")) "Steam"),
+        (Join-Path ([Environment]::GetFolderPath("ProgramFiles")) "Steam")
+    )
+
+    try {
+        $registeredSteam = (Get-ItemProperty -Path "HKCU:\Software\Valve\Steam" -Name "SteamPath" -ErrorAction Stop).SteamPath
+        if ($registeredSteam) {
+            $steamRoots += $registeredSteam.Replace("/", "\")
+        }
+    }
+    catch { }
+
+    $steamRoots = @($steamRoots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)
+
+    foreach ($steamRoot in $steamRoots) {
+        $libraries = @($steamRoot)
+        $libraryFile = Join-Path $steamRoot "steamapps\libraryfolders.vdf"
+
+        if (Test-Path -LiteralPath $libraryFile) {
+            $vdfText = [System.IO.File]::ReadAllText($libraryFile)
+            foreach ($match in [regex]::Matches($vdfText, '"path"\s+"([^"]+)"')) {
+                $libraryPath = $match.Groups[1].Value.Replace("\\", "\")
+                if ($libraryPath -and $libraries -notcontains $libraryPath) {
+                    $libraries += $libraryPath
+                }
+            }
+        }
+
+        foreach ($library in $libraries) {
+            $steamApps = Join-Path $library "steamapps"
+            $common = Join-Path $steamApps "common"
+            $gameFolders = @()
+
+            $manifestPath = Join-Path $steamApps "appmanifest_322170.acf"
+            if (Test-Path -LiteralPath $manifestPath) {
+                $manifestText = [System.IO.File]::ReadAllText($manifestPath)
+                $installDirMatch = [regex]::Match($manifestText, '"installdir"\s+"([^"]+)"')
+                if ($installDirMatch.Success) {
+                    $gameFolders += Join-Path $common $installDirMatch.Groups[1].Value
+                }
+            }
+
+            $gameFolders += Join-Path $common "Geometry Dash"
+            $gameFolders += Join-Path $common "GD"
+            $gameFolders += Join-Path $common "GeometryDash"
+
+            foreach ($gameFolder in ($gameFolders | Select-Object -Unique)) {
+                $candidate = Join-Path $gameFolder "geode\mods"
+                if (Test-Path -LiteralPath $candidate -PathType Container) {
+                    return $candidate
+                }
+            }
+        }
+    }
+
+    return $null
+}
+
+function Test-IsAdministrator {
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+    return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Test-NeedsElevation([string]$Path) {
+    $programRoots = @(
+        [Environment]::GetFolderPath("ProgramFilesX86"),
+        [Environment]::GetFolderPath("ProgramFiles")
+    ) | Where-Object { $_ }
+
+    foreach ($root in $programRoots) {
+        $normalizedRoot = [System.IO.Path]::GetFullPath($root).TrimEnd("\") + "\"
+        if ($Path.StartsWith($normalizedRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            return $true
+        }
+    }
+
+    return $false
+}
+
 try {
     Write-Host ""
     Write-Host "==========================================" -ForegroundColor DarkCyan
@@ -40,6 +122,40 @@ try {
     Write-Host "      Install / update for GD 2.2091" -ForegroundColor Cyan
     Write-Host "==========================================" -ForegroundColor DarkCyan
     Write-Host ""
+
+    if (-not $ModsPath) {
+        $steamModsPath = Find-SteamGeodeModsPath
+        if ($steamModsPath) {
+            $ModsPath = $steamModsPath
+            Write-Okay "Found Steam Geometry Dash Geode folder."
+        }
+        else {
+            $defaultGameData = Join-Path $env:LOCALAPPDATA "GeometryDash"
+            if (Test-Path -LiteralPath $defaultGameData) {
+                $ModsPath = Join-Path $defaultGameData "geode\mods"
+            }
+            else {
+                Write-Host "Couldn't automatically find your Geometry Dash Geode mods folder."
+                $ModsPath = Read-Host "Paste your Geode mods folder path"
+                if ([string]::IsNullOrWhiteSpace($ModsPath)) {
+                    throw "No Geode mods folder was selected."
+                }
+            }
+        }
+    }
+
+    $ModsPath = [System.IO.Path]::GetFullPath($ModsPath.Trim('"'))
+    Write-Info "Target Geode folder: $ModsPath"
+
+    if ((Test-NeedsElevation -Path $ModsPath) -and -not (Test-IsAdministrator)) {
+        Write-Info "Steam is installed under Program Files. Requesting administrator permission..."
+        $argumentList = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "{0}" -ModsPath "{1}"' -f $PSCommandPath, $ModsPath
+        $elevatedProcess = Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $argumentList -Wait -PassThru
+        if ($elevatedProcess.ExitCode -ne 0) {
+            throw "The administrator installer did not complete successfully (exit code $($elevatedProcess.ExitCode))."
+        }
+        exit 0
+    }
 
     $headers = @{
         "User-Agent" = "AutoDeco-Installer"
@@ -74,21 +190,6 @@ try {
     $newVersion = [string]$metadata.version
     Write-Okay "Verified Auto Deco $newVersion for Geometry Dash $ExpectedGameVersion."
 
-    if (-not $ModsPath) {
-        $defaultGameData = Join-Path $env:LOCALAPPDATA "GeometryDash"
-        if (Test-Path $defaultGameData) {
-            $ModsPath = Join-Path $defaultGameData "geode\mods"
-        }
-        else {
-            Write-Host "Couldn't find the standard Geometry Dash data folder."
-            $ModsPath = Read-Host "Paste your Geode mods folder path"
-            if ([string]::IsNullOrWhiteSpace($ModsPath)) {
-                throw "No Geode mods folder was selected."
-            }
-        }
-    }
-
-    $ModsPath = [System.IO.Path]::GetFullPath($ModsPath.Trim('"'))
     $running = @(Get-Process -Name @("GeometryDash", "GeometryDash64") -ErrorAction SilentlyContinue)
     while ($running.Count -gt 0) {
         Write-Host ""
@@ -97,7 +198,7 @@ try {
         $running = @(Get-Process -Name @("GeometryDash", "GeometryDash64") -ErrorAction SilentlyContinue)
     }
 
-    if (-not (Test-Path $ModsPath)) {
+    if (-not (Test-Path -LiteralPath $ModsPath)) {
         Write-Info "Creating Geode mods folder: $ModsPath"
         New-Item -ItemType Directory -Path $ModsPath -Force | Out-Null
     }
@@ -110,7 +211,7 @@ try {
     $backupPath = Join-Path $backupDir ("jammy.autodeco-" + $stamp + ".geode")
 
     Copy-Item -Path $downloadPath -Destination $stagedPath -Force
-    $hadExisting = Test-Path $targetPath
+    $hadExisting = Test-Path -LiteralPath $targetPath
     if ($hadExisting) {
         $oldMetadata = $null
         try { $oldMetadata = Read-ModMetadata -PackagePath $targetPath }
