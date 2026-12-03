@@ -1,6 +1,6 @@
 # Auto Deco
 
-Free procedural decoration for Geometry Dash levels you already own. Pick a style, control the density, and generate outlines, glow, surface details, props, and backgrounds. Includes selected-only generation and session undo/remove tools.
+Free procedural decoration for every normal block in Geometry Dash levels you already own. Existing hand-placed decoration is preserved. Pick a style, control the density, and generate outlines, glow, surface details, props, and backgrounds. Includes selected-only generation and session undo/remove tools.
 
 Targets Geometry Dash 2.2091 and Geode 6.0.0.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0
+- Adds a Block Details pass that places a visible motif on every recognized full-size normal block.
+- Moves generated block details and edge treatments to the top decoration layer.
+- Raises top-edge decoration coverage.
+- Turns Background and Theme Colors off by default, including a one-time settings migration for existing users.
+- Adds tests verifying every normal block receives a detail and existing decoration entries do not remove or replace layout blocks.
+
+
 ## v0.2.0
 - Updates compatibility to Geometry Dash 2.2091 and Geode 6.0.0.
 - Fixes the ambiguous CCPoint position assignment that stopped the earlier Geode build.
@@ -13,3 +21,6 @@
 - Adds density, seed rolling, selected-only mode, palette options, and session undo/remove.
 - Adds native generator tests and Windows/macOS/Android CI builds.
 - Targets Geometry Dash 2.2091 with Geode 6.0.0.
+
+- Prioritizes per-block motifs before optional effects, and renders outlines/glow on the front decoration layer.
+- Increases the default object budget to 20,000 and keeps generated block motifs on the default object color unless Theme Colors is enabled.

@@ -31,11 +31,12 @@ ToggleDef const kToggles[] = {
     {"Hanging Decor", "opt-hang",         &autodeco::Options::hangDecor,    true},
     {"Side Decor",    "opt-side",         &autodeco::Options::sideDecor,    false},
     {"Props",         "opt-props",        &autodeco::Options::props,        true},
-    {"Background",    "opt-background",   &autodeco::Options::background,   true},
+    {"Background",    "opt-background",   &autodeco::Options::background,   false},
 
-    {"Theme Colors",  "opt-colors",       &autodeco::Options::colors,       true},
+    {"Theme Colors",  "opt-colors",       &autodeco::Options::colors,       false},
     {"Selected Only", "opt-selected",     &autodeco::Options::selectedOnly, false},
     {"Replace Last",  "opt-replace",      &autodeco::Options::replaceLast,  true},
+    {"Block Details", "opt-block-details",&autodeco::Options::blockDetails, true},
 };
 constexpr size_t kToggleCount = sizeof(kToggles) / sizeof(kToggles[0]);
 
@@ -91,6 +92,20 @@ void DecoPopup::loadState() {
     m_opt.presetIndex = std::clamp(static_cast<int>(mod->getSavedValue<int64_t>("preset", 0)), 0, count - 1);
     m_opt.density = std::clamp(static_cast<float>(mod->getSavedValue<double>("density", 0.6)), 0.05f, 1.f);
     for (auto const& t : kToggles) m_opt.*(t.member) = mod->getSavedValue<bool>(t.key, t.defaultValue);
+
+    // v0.3 changes the default workflow: decorate the actual layout first,
+    // rather than scattering background shapes and changing shared channels.
+    // Migrate once so users upgrading from v0.2 do not keep the old saved
+    // Background / Theme Colors defaults.
+    if (!mod->getSavedValue<bool>("block-decoration-defaults-v3", false)) {
+        m_opt.blockDetails = true;
+        m_opt.background = false;
+        m_opt.colors = false;
+        mod->setSavedValue<bool>("opt-block-details", true);
+        mod->setSavedValue<bool>("opt-background", false);
+        mod->setSavedValue<bool>("opt-colors", false);
+        mod->setSavedValue<bool>("block-decoration-defaults-v3", true);
+    }
     m_opt.seed = randomSeed();
 }
 

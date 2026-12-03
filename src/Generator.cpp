@@ -95,11 +95,11 @@ public:
         return 0;
     }
 
-    void object(int id, float x, float y, float rot, float scale, bool flipX, bool flipY,
+    bool object(int id, float x, float y, float rot, float scale, bool flipX, bool flipY,
                 Slot main, Slot detail, int z, int zo) {
         // Keep the decoration-object cap strict, including multi-face blocks
         // where one source cell can emit several objects in one iteration.
-        if (full()) return;
+        if (full()) return false;
         auto& s = m_cur;
         s += "1,";
         putInt(s, id);
@@ -138,6 +138,7 @@ public:
         s += ';';
         ++m_objects;
         bump();
+        return true;
     }
 
     // Colour trigger (object 899): sets `ch` to `c` instantly at level start.
@@ -240,6 +241,39 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
     int cap = std::max(100, opt.maxObjects);
     Emitter em(opt.baseChannel, opt.editorLayer, cap);
 
+    // ---- 2. On-block decoration: one visible motif on EVERY normal block ----
+    // These are small non-solid decoration objects already used by the built-in
+    // presets. They are placed over the face of the block on T1, not behind it.
+    // This is the main "decorate the layout" pass; it deliberately does not
+    // modify or remove any pre-existing objects.
+    if (opt.blockDetails) {
+        static constexpr int kBlockMotifs[] = {1764, 1767, 148, 149, 150, 53, 54};
+        static constexpr int kMicroMotifs[] = {1764, 1767};
+        for (auto c : src) {
+            if (em.full()) break;
+            float cx = c.x * CELL + CELL * 0.5f;
+            float cy = c.y * CELL + CELL * 0.5f;
+            int motif = kBlockMotifs[rng.next() % (sizeof(kBlockMotifs) / sizeof(kBlockMotifs[0]))];
+            float scale = rng.range(0.48f, 0.76f);
+            Slot main = opt.colors ? (rng.chance(0.5f) ? Slot::Primary : Slot::Accent) : Slot::None;
+            Slot detail = opt.colors ? (rng.chance(0.5f) ? Slot::Secondary : Slot::Light) : Slot::None;
+            if (em.object(motif, cx, cy, rng.range(-8.f, 8.f), scale, false, false,
+                          main, detail, 5, 12)) {
+                ++out.blockDetailCount;
+            }
+
+            // A small secondary highlight gives the block face some depth.
+            // It is optional so dense levels stay within the object budget.
+            if (!em.full() && rng.chance(0.72f)) {
+                int micro = kMicroMotifs[rng.next() % (sizeof(kMicroMotifs) / sizeof(kMicroMotifs[0]))];
+                float dx = rng.chance(0.5f) ? -8.f : 8.f;
+                float dy = rng.chance(0.5f) ? -7.f : 7.f;
+                em.object(micro, cx + dx, cy + dy, 0.f, rng.range(0.30f, 0.44f),
+                          false, false, opt.colors ? Slot::Light : Slot::None, opt.colors ? Slot::Light : Slot::None, 5, 13);
+            }
+        }
+    }
+
     // Places `p` against the face `f` of block cell (cx, cy).
     auto place = [&](Piece const& p, int cx, int cy, Face f) {
         float s = rng.range(p.scaleMin, p.scaleMax);
@@ -276,12 +310,14 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
 
     auto isFree = [&](int x, int y) { return !blocked.contains(cellKey(x, y)); };
 
-    // ---- 2. Outlines + glow on every exposed face ----------------------------
+    // ---- 3. Outlines + glow on every exposed face ----------------------------
     if ((opt.outlines || opt.glow)) {
         auto face = [&](int cx, int cy, float rot) {
             float x = cx * CELL + CELL / 2, y = cy * CELL + CELL / 2;
-            if (opt.glow) em.object(preset.glowId, x, y, rot, 1.f, false, false, preset.glowSlot, Slot::None, 3, 1);
-            if (opt.outlines) em.object(preset.outlineId, x, y, rot, 1.f, false, false, preset.outlineSlot, Slot::None, 3, 3);
+            // T1 makes the generated edge treatment sit in front of default
+            // layout blocks instead of disappearing behind them.
+            if (opt.glow) em.object(preset.glowId, x, y, rot, 1.f, false, false, preset.glowSlot, Slot::None, 5, 8);
+            if (opt.outlines) em.object(preset.outlineId, x, y, rot, 1.f, false, false, preset.outlineSlot, Slot::None, 5, 10);
         };
         for (auto c : src) {
             if (em.full()) break;
@@ -294,9 +330,9 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         }
     }
 
-    // ---- 3. Decoration growing out of top surfaces ---------------------------
+    // ---- 4. Decoration growing out of top surfaces ---------------------------
     if (opt.topDecor && !preset.top.empty()) {
-        float p = scaled(preset.topChance);
+        float p = std::max(0.78f, scaled(preset.topChance));
         for (auto c : src) {
             if (em.full()) break;
             if (!isFree(c.x, c.y + 1)) continue;
@@ -305,7 +341,7 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         }
     }
 
-    // ---- 4. Decoration along the ground line ---------------------------------
+    // ---- 5. Decoration along the ground line ---------------------------------
     if (opt.groundDecor && !preset.top.empty()) {
         float p = scaled(preset.topChance * 0.7f);
         // Decorate the underside of the lowest exposed row. The old code
@@ -319,7 +355,7 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         }
     }
 
-    // ---- 5. Hanging decoration under ceilings / platforms ---------------------
+    // ---- 6. Hanging decoration under ceilings / platforms ---------------------
     if (opt.hangDecor && !preset.hang.empty()) {
         float p = scaled(preset.hangChance);
         for (auto c : src) {
@@ -330,7 +366,7 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         }
     }
 
-    // ---- 6. Wall decoration ----------------------------------------------------
+    // ---- 7. Wall decoration ----------------------------------------------------
     if (opt.sideDecor && !preset.top.empty()) {
         float p = scaled(preset.sideChance);
         std::vector<Piece const*> eligible;
@@ -347,7 +383,7 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         }
     }
 
-    // ---- 7. Props (gears, skulls, orbs) resting on surfaces ------------------
+    // ---- 8. Props (gears, skulls, orbs) resting on surfaces ------------------
     if (opt.props && !preset.props.empty()) {
         float p = scaled(preset.propChance);
         for (auto c : src) {
@@ -357,7 +393,7 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         }
     }
 
-    // ---- 8. Background shapes scattered around the layout --------------------
+    // ---- 9. Background shapes scattered around the layout --------------------
     if (opt.background && !preset.bg.empty() && preset.bgChance > 0.f) {
         float spacing = 260.f - (260.f - 100.f) * d;
         float x0 = (minCx - 3) * CELL, x1 = (maxCx + 3) * CELL;
@@ -384,7 +420,7 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
 
     out.capped = em.full();
 
-    // ---- 9. Colour triggers that apply the palette ---------------------------
+    // ---- 10. Colour triggers that apply the palette ---------------------------
     if (opt.colors) {
         float tx = std::min(-15.f, minCx * CELL - 30.f);
         float ty = (maxCy + 6) * CELL;

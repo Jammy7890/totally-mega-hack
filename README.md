@@ -5,10 +5,13 @@ A free Geometry Dash Geode mod that decorates **levels you already have**. Open 
 ## Features
 
 - Built for **Geometry Dash 2.2091 + Geode 6.0.0**.
+- Adds a visible motif to **every full-size normal block**, not just occasional edge pieces.
+- Foreground block details and edge treatments render on the top decoration layer.
+- Background shapes and shared Theme Colors triggers are off by default, so the first pass focuses on the existing layout and avoids changing existing color channels.
 - Strict generation object cap, and ground decoration is placed under the lowest exposed row instead of inside the floor.
 
 - Procedural presets: Slaughterhouse-inspired, Acheron-inspired, Bloodbath-inspired, Nine Circles, Sonic Wave, Toxic Factory, Frostbite, Neon Grid, Minimal Clean, and Chaos.
-- Outlines, glow, top/ground details, hanging and side decorations, props, and background details.
+- Per-block face motifs, outlines, glow, top/ground details, hanging and side decorations, props, and optional background details.
 - Density control and a reproducible random seed.
 - **Selected Only** mode to decorate just the objects you selected.
 - **Replace Last**, **Undo Last**, and **Remove All** controls for generated objects in the current editor session.
@@ -35,14 +38,17 @@ The artifact is a build, not a promise that every platform has been tested in-ga
 3. Press the green **Deco** button, use **Editor Pause → Auto Deco**, or press **Ctrl+Shift+D**.
 4. Choose a preset and adjust density / toggles.
 5. Press **Decorate**. Use **Roll** for another variation.
-6. Use **Undo Last** or **Remove All** to remove Auto Deco output from this editor session.
+6. Use **Undo Last** or **Remove All** to remove only Auto Deco objects created in this editor session. Pre-existing decoration is not removed.
 
 To decorate only selected blocks, enable **Selected Only** before pressing Decorate.
 
 ## Safety and limitations
 
-- The generator is designed to add decoration, not gameplay. Generated hazards are filtered out before the action completes.
-- The object cap defaults to 8,000 per pass to reduce editor slowdowns.
+- The generator only adds decoration objects. It does not delete, move, or replace manually placed decoration or normal blocks. The **Block Details** pass is processed first, so it gets priority over optional effects when the object cap is reached.
+- **Block Details** places one main decorative motif on every recognized full-size normal block, plus optional small accents.
+- Background shapes and Theme Colors are off by default. Enable them only when you want those extra effects.
+- Generated hazards are filtered out before the action completes.
+- The object cap defaults to 20,000 per pass to reduce editor slowdowns.
 - Undo tracking is session-only. Close/reopen the editor and the mod cannot identify older generated objects for its Remove All button.
 - If a preset uses color triggers, they may only show their intended palette during playtesting/preview.
 - This version targets GD 2.2091 / Geode 6.0.0. This build is specifically for GD 2.2091 / Geode 6 and will not load on GD 2.2081 / Geode 5.

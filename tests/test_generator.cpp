@@ -106,6 +106,41 @@ int main(int argc, char** argv) {
         if (!r.capped || r.objectCount > 150) { std::printf("cap not honoured: %d\n", r.objectCount); ++failures; }
     }
 
+    // Every normal block must receive an on-block motif, with background
+    // and every other decoration pass disabled.
+    {
+        Options o;
+        o.outlines = false;
+        o.glow = false;
+        o.blockDetails = true;
+        o.topDecor = false;
+        o.groundDecor = false;
+        o.hangDecor = false;
+        o.sideDecor = false;
+        o.props = false;
+        o.background = false;
+        o.colors = false;
+
+        auto r = generate(layout, o);
+        if (!r.error.empty() || r.blockDetailCount != r.sourceCount ||
+            r.objectCount < r.sourceCount) {
+            std::printf("not every normal block received a detail: %d / %d\n",
+                        r.blockDetailCount, r.sourceCount);
+            ++failures;
+        }
+
+        // A decoration already present in the level is left out of the source
+        // block count; it is not converted, replaced, or deleted by generation.
+        auto withExistingDeco = layout;
+        withExistingDeco.push_back({15.f, 15.f, Kind::Decoration, false});
+        auto withDeco = generate(withExistingDeco, o);
+        if (withDeco.error.size() || withDeco.blockDetailCount != withDeco.sourceCount ||
+            withDeco.sourceCount != r.sourceCount) {
+            std::printf("existing decoration incorrectly changed block selection\n");
+            ++failures;
+        }
+    }
+
     // Ground decoration should appear below the lowest exposed floor row.
     {
         Options o;

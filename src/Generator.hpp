@@ -32,21 +32,22 @@ struct Options {
     uint32_t seed = 1;
 
     bool outlines    = true;
+    bool blockDetails = true; // put a visible motif on every full-size normal block
     bool glow        = true;
     bool topDecor    = true;
     bool groundDecor = true;
     bool hangDecor   = true;
     bool sideDecor   = false;
     bool props       = true;
-    bool background  = true;
-    bool colors      = true;    // add colour triggers that apply the palette
+    bool background  = false;
+    bool colors      = false;    // add colour triggers that apply the palette
 
     // UI-level flags (used by the editor bridge, ignored by the generator)
     bool selectedOnly = false;
     bool replaceLast  = true;
 
     int  baseChannel   = 981;   // deco colour channels: base .. base+5
-    bool recolorLayout = true;  // also colour the built-in "Obj" channel (default blocks)
+    bool recolorLayout = false;  // also colour the built-in "Obj" channel (default blocks)
     int  editorLayer   = 0;     // 0 = leave on the default editor layer
     int  maxObjects    = 8000;
 };
@@ -56,6 +57,7 @@ struct Output {
     int  objectCount = 0;             // decoration objects (not counting colour triggers)
     int  triggerCount = 0;
     int  sourceCount = 0;             // number of layout blocks that were decorated
+    int  blockDetailCount = 0;         // guaranteed per-block motifs successfully emitted
     bool capped = false;              // hit Options::maxObjects
     std::string error;                // non-empty -> nothing was generated
 };

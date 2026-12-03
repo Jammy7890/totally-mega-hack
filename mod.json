@@ -8,9 +8,9 @@
 	},
 	"id": "jammy.autodeco",
 	"name": "Auto Deco",
-	"version": "v0.2.0",
+	"version": "v0.3.0",
 	"developer": "Jammy7890",
-	"description": "Free procedural auto decoration for Geometry Dash 2.2091 levels.",
+	"description": "Procedural decoration for every normal block in Geometry Dash 2.2091 levels.",
 	"tags": [
 		"editor",
 		"utility",
@@ -91,10 +91,10 @@
 		"max-objects": {
 			"type": "int",
 			"name": "Max Objects Per Run",
-			"description": "Safety cap on how many decoration objects one run may add. Lower this if the editor lags.",
-			"default": 8000,
-			"min": 500,
-			"max": 40000,
+			"description": "Safety cap on generated objects per run. Block Details is prioritized so every normal block gets its main motif before optional effects.",
+			"default": 20000,
+			"min": 1000,
+			"max": 60000,
 			"control": {
 				"arrows": true,
 				"arrow-step": 500,
@@ -124,7 +124,7 @@
 			"type": "bool",
 			"name": "Recolor Layout Blocks",
 			"description": "With <cg>Theme Colors</c> on, also sets the built-in <cy>Obj</c> channel (1004) so default blocks match the preset.",
-			"default": true
+			"default": false
 		},
 		"deco-editor-layer": {
 			"type": "int",
