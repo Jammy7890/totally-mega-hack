@@ -249,6 +249,8 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
     if (opt.blockDetails) {
         static constexpr int kBlockMotifs[] = {1764, 1767, 148, 149, 150, 53, 54};
         static constexpr int kMicroMotifs[] = {1764, 1767};
+        // First pass: one main motif per source block. Do this before any
+        // optional accents so the safety cap cannot leave later blocks blank.
         for (auto c : src) {
             if (em.full()) break;
             float cx = c.x * CELL + CELL * 0.5f;
@@ -261,16 +263,21 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
                           main, detail, 5, 12)) {
                 ++out.blockDetailCount;
             }
+        }
 
-            // A small secondary highlight gives the block face some depth.
-            // It is optional so dense levels stay within the object budget.
-            if (!em.full() && rng.chance(0.72f)) {
-                int micro = kMicroMotifs[rng.next() % (sizeof(kMicroMotifs) / sizeof(kMicroMotifs[0]))];
-                float dx = rng.chance(0.5f) ? -8.f : 8.f;
-                float dy = rng.chance(0.5f) ? -7.f : 7.f;
-                em.object(micro, cx + dx, cy + dy, 0.f, rng.range(0.30f, 0.44f),
-                          false, false, opt.colors ? Slot::Light : Slot::None, opt.colors ? Slot::Light : Slot::None, 5, 13);
-            }
+        // Second pass: optional micro-highlights after every block has its
+        // guaranteed main motif.
+        for (auto c : src) {
+            if (em.full()) break;
+            if (!rng.chance(0.72f)) continue;
+            float cx = c.x * CELL + CELL * 0.5f;
+            float cy = c.y * CELL + CELL * 0.5f;
+            int micro = kMicroMotifs[rng.next() % (sizeof(kMicroMotifs) / sizeof(kMicroMotifs[0]))];
+            float dx = rng.chance(0.5f) ? -8.f : 8.f;
+            float dy = rng.chance(0.5f) ? -7.f : 7.f;
+            em.object(micro, cx + dx, cy + dy, 0.f, rng.range(0.30f, 0.44f),
+                      false, false, opt.colors ? Slot::Light : Slot::None,
+                      opt.colors ? Slot::Light : Slot::None, 5, 13);
         }
     }
 
