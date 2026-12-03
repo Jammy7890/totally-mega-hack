@@ -4,6 +4,8 @@ A free Geometry Dash Geode mod that decorates **levels you already have**. Open 
 
 ## Features
 
+- Windows install/update package with automatic backup of the previous version.
+
 - Built for **Geometry Dash 2.2091 + Geode 6.0.0**.
 - Adds a visible motif to **every full-size normal block**, not just occasional edge pieces.
 - Foreground block details and edge treatments render on the top decoration layer.
@@ -18,9 +20,17 @@ A free Geometry Dash Geode mod that decorates **levels you already have**. Open 
 - Optional palette color triggers and a configurable editor layer.
 - No AI API key, subscription, or paid service required.
 
+## Install or update on Windows
+
+Download the [Auto Deco Installer](https://github.com/Jammy7890/totally-mega-hack/releases/download/auto-deco-latest/Auto-Deco-Installer.zip), extract it, and double-click `Install-AutoDeco.bat`.
+
+The installer downloads the newest published Windows package, checks that it is for Auto Deco / GD 2.2091, and installs it into your Geode mods folder. When updating, it replaces the current `jammy.autodeco.geode` and stores the previous package in a separate `AutoDeco-Backups` folder. Close Geometry Dash before running it. Your level files are not modified.
+
+The installer needs an internet connection. It uses the standard `%LOCALAPPDATA%\\GeometryDash\\geode\\mods` location, or asks you for the Geode mods folder when that location cannot be found.
+
 ## Install
 
-This initial build targets **Geometry Dash 2.2091** and **Geode 6.0.0**.
+The mod targets **Geometry Dash 2.2091** and **Geode 6.0.0**. The Windows installer is published automatically after a successful build.
 
 1. Install Geode for GD 2.2091.
 2. Open this repository's **Actions** tab.

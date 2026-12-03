@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.1
+- Adds a one-click Windows installer for first install and in-place updates.
+- Installer validates the mod ID and GD 2.2091 target, backs up the previous package, and removes duplicate copies from the active mods folder.
+- Successful builds publish a stable installer download URL.
+
+
 ## v0.3.0
 - Adds a Block Details pass that places a visible motif on every recognized full-size normal block.
 - Moves generated block details and edge treatments to the top decoration layer.
