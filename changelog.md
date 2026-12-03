@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.2
+- Fixes Steam installation detection by targeting the game's own `geode\mods` folder before checking AppData.
+- Automatically requests administrator permission when installing into Program Files.
+
+
 ## v0.3.1
 - Adds a one-click Windows installer for first install and in-place updates.
 - Installer validates the mod ID and GD 2.2091 target, backs up the previous package, and removes duplicate copies from the active mods folder.
