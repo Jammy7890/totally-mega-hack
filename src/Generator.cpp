@@ -97,6 +97,9 @@ public:
 
     void object(int id, float x, float y, float rot, float scale, bool flipX, bool flipY,
                 Slot main, Slot detail, int z, int zo) {
+        // Keep the decoration-object cap strict, including multi-face blocks
+        // where one source cell can emit several objects in one iteration.
+        if (full()) return;
         auto& s = m_cur;
         s += "1,";
         putInt(s, id);
@@ -272,7 +275,6 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
     };
 
     auto isFree = [&](int x, int y) { return !blocked.contains(cellKey(x, y)); };
-    auto isOpen = [&](int x, int y) { return !solidish.contains(cellKey(x, y)); };
 
     // ---- 2. Outlines + glow on every exposed face ----------------------------
     if ((opt.outlines || opt.glow)) {
@@ -283,10 +285,12 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         };
         for (auto c : src) {
             if (em.full()) break;
-            if (isOpen(c.x, c.y + 1)) face(c.x, c.y, 0.f);
-            if (isOpen(c.x + 1, c.y)) face(c.x, c.y, 90.f);
-            if (c.y > 0 && isOpen(c.x, c.y - 1)) face(c.x, c.y, 180.f);  // nothing visible below the ground
-            if (isOpen(c.x - 1, c.y)) face(c.x, c.y, 270.f);
+            // Do not place outlines into cells occupied by hazards, portals,
+            // triggers, or other gameplay objects.
+            if (isFree(c.x, c.y + 1)) face(c.x, c.y, 0.f);
+            if (isFree(c.x + 1, c.y)) face(c.x, c.y, 90.f);
+            if (c.y > 0 && isFree(c.x, c.y - 1)) face(c.x, c.y, 180.f); // keep the bottom edge clean at ground level
+            if (isFree(c.x - 1, c.y)) face(c.x, c.y, 270.f);
         }
     }
 
@@ -304,11 +308,14 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
     // ---- 4. Decoration along the ground line ---------------------------------
     if (opt.groundDecor && !preset.top.empty()) {
         float p = scaled(preset.topChance * 0.7f);
-        for (int cx = minCx; cx <= maxCx; ++cx) {
+        // Decorate the underside of the lowest exposed row. The old code
+        // tested the world-space y=0 cell for emptiness, which skipped normal
+        // floor blocks entirely, then placed pieces inside the floor cell.
+        for (auto c : src) {
             if (em.full()) break;
-            if (!isFree(cx, 0)) continue;
+            if (c.y != minCy || !isFree(c.x, c.y - 1)) continue;
             if (!rng.chance(p)) continue;
-            if (auto piece = pickPiece(preset.top, rng)) place(*piece, cx, -1, Face::Top);
+            if (auto piece = pickPiece(preset.top, rng)) place(*piece, c.x, c.y, Face::Bottom);
         }
     }
 

@@ -33,10 +33,19 @@ class $modify(AutoDecoEditorUI, EditorUI) {
         if (where == "Hidden") return true;
 
         auto win = CCDirector::sharedDirector()->getWinSize();
-        CCPoint pos = {34.f, win.height - 75.f};
-        if (where == "Top Right") pos = {win.width - 34.f, win.height - 75.f};
-        else if (where == "Left") pos = {34.f, win.height * 0.5f};
-        else if (where == "Right") pos = {win.width - 34.f, win.height * 0.5f};
+        // Assign coordinates individually. Braced assignment is ambiguous in
+        // recent Cocos headers because CCPoint can also be assigned from CCSize.
+        CCPoint pos{34.f, win.height - 75.f};
+        if (where == "Top Right") {
+            pos.x = win.width - 34.f;
+            pos.y = win.height - 75.f;
+        } else if (where == "Left") {
+            pos.x = 34.f;
+            pos.y = win.height * 0.5f;
+        } else if (where == "Right") {
+            pos.x = win.width - 34.f;
+            pos.y = win.height * 0.5f;
+        }
         pos.x += static_cast<float>(mod->getSettingValue<int64_t>("button-offset-x"));
         pos.y += static_cast<float>(mod->getSettingValue<int64_t>("button-offset-y"));
 

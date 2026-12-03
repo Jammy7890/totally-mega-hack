@@ -4,6 +4,9 @@ A free Geometry Dash Geode mod that decorates **levels you already have**. Open 
 
 ## Features
 
+- Built for **Geometry Dash 2.2091 + Geode 6.0.0**.
+- Strict generation object cap, and ground decoration is placed under the lowest exposed row instead of inside the floor.
+
 - Procedural presets: Slaughterhouse-inspired, Acheron-inspired, Bloodbath-inspired, Nine Circles, Sonic Wave, Toxic Factory, Frostbite, Neon Grid, Minimal Clean, and Chaos.
 - Outlines, glow, top/ground details, hanging and side decorations, props, and background details.
 - Density control and a reproducible random seed.
@@ -14,9 +17,9 @@ A free Geometry Dash Geode mod that decorates **levels you already have**. Open 
 
 ## Install
 
-This initial build targets **Geometry Dash 2.2081** and **Geode 5.11.2**.
+This initial build targets **Geometry Dash 2.2091** and **Geode 6.0.0**.
 
-1. Install Geode for GD 2.2081.
+1. Install Geode for GD 2.2091.
 2. Open this repository's **Actions** tab.
 3. Open the latest successful **Build Auto Deco** run.
 4. Download the **Auto-Deco-Builds** artifact and extract the ZIP.
@@ -42,7 +45,7 @@ To decorate only selected blocks, enable **Selected Only** before pressing Decor
 - The object cap defaults to 8,000 per pass to reduce editor slowdowns.
 - Undo tracking is session-only. Close/reopen the editor and the mod cannot identify older generated objects for its Remove All button.
 - If a preset uses color triggers, they may only show their intended palette during playtesting/preview.
-- This version targets GD 2.2081 / Geode 5.11.2. Do not install it on GD 2.2091 / Geode 6.
+- This version targets GD 2.2091 / Geode 6.0.0. This build is specifically for GD 2.2091 / Geode 6 and will not load on GD 2.2081 / Geode 5.
 
 ## Build
 
@@ -51,7 +54,7 @@ The GitHub Actions workflow runs native generator tests and builds Windows, macO
 For a local build, install the Geode CLI and matching SDK, then run:
 
 ```sh
-geode sdk install 5.11.2
+geode sdk install 6.0.0
 geode sdk install-binaries
 geode build
 ```

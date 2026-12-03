@@ -103,7 +103,30 @@ int main(int argc, char** argv) {
         o.maxObjects = 150;
         o.presetIndex = 0;
         auto r = generate(layout, o);
-        if (!r.capped || r.objectCount > 150 + 8) { std::printf("cap not honoured: %d\n", r.objectCount); ++failures; }
+        if (!r.capped || r.objectCount > 150) { std::printf("cap not honoured: %d\n", r.objectCount); ++failures; }
+    }
+
+    // Ground decoration should appear below the lowest exposed floor row.
+    {
+        Options o;
+        o.outlines = false;
+        o.glow = false;
+        o.topDecor = false;
+        o.groundDecor = true;
+        o.hangDecor = false;
+        o.sideDecor = false;
+        o.props = false;
+        o.background = false;
+        o.colors = false;
+        auto r = generate(layout, o);
+        bool belowFloor = false;
+        for (auto const& chunk : r.chunks) {
+            if (chunk.find(",3,-") != std::string::npos) belowFloor = true;
+        }
+        if (r.error.size() || !belowFloor) {
+            std::printf("ground decoration should be placed below the lowest row\n");
+            ++failures;
+        }
     }
 
     // editor layer + colour option variants

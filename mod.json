@@ -1,16 +1,16 @@
 {
-	"geode": "5.11.2",
+	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "jammy.autodeco",
 	"name": "Auto Deco",
-	"version": "v0.1.0",
+	"version": "v0.2.0",
 	"developer": "Jammy7890",
-	"description": "Free procedural auto decoration for existing Geometry Dash levels.",
+	"description": "Free procedural auto decoration for Geometry Dash 2.2091 levels.",
 	"tags": [
 		"editor",
 		"utility",
