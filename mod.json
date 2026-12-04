@@ -8,9 +8,9 @@
 	},
 	"id": "jammy.autodeco",
 	"name": "Auto Deco",
-	"version": "v0.4.0",
+	"version": "v0.4.1",
 	"developer": "Jammy7890",
-	"description": "Full-face Geometry Dash block skins, 38 visual themes, and procedural decoration for existing levels.",
+	"description": "Exact-position one-cell block-design overlays, 38 visual themes, and procedural decoration for Geometry Dash 2.2091.",
 	"tags": [
 		"editor",
 		"utility",

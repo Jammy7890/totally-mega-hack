@@ -12,6 +12,7 @@ constexpr int kChunkSize = 1200;
 
 struct Cell {
     int x, y;
+    float worldX, worldY;
 };
 
 inline int64_t cellKey(int x, int y) {
@@ -221,7 +222,8 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
         int64_t k = cellKey(cx, cy);
         blocked.insert(k);
         if (o.kind == Kind::Solid || o.kind == Kind::Partial) solidish.insert(k);
-        if (o.kind == Kind::Solid && o.selected && srcSet.insert(k).second) src.push_back({cx, cy});
+        if (o.kind == Kind::Solid && o.selected && srcSet.insert(k).second)
+            src.push_back({cx, cy, o.x, o.y});
     }
 
     if (src.empty()) {
@@ -245,30 +247,20 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
     int cap = std::max(100, opt.maxObjects);
     Emitter em(opt.baseChannel, opt.editorLayer, cap, opt.colors);
 
-    // ---- 2. Full-face native block skins ----------------------------------
-    // These native blockDesign objects are non-solid surface overlays. Keep
-    // the original block underneath so collision and gameplay are unchanged.
+    // ---- 2. Exact-position block-design overlay ---------------------------
+    // ID 1820 is the one-cell Decorative Colored Grid Patterned Square.
+    // Do not use the 1861-1885 tiled rock/wood texture objects as block faces.
+    // Keep the original solid block underneath, and use its exact coordinates
+    // instead of reconstructing a center from a guessed grid origin.
     if (opt.blockDetails) {
-        int family = (idx % 7) + 1;
-        int firstDesign = 1861 + (family - 1) * 4;
-        for (auto c : src) {
+        for (auto const& c : src) {
             if (em.full()) break;
-            float cx = c.x * CELL + CELL * 0.5f;
-            float cy = c.y * CELL + CELL * 0.5f;
-            int design = firstDesign + static_cast<int>(rng.next() % 4);
             Slot main = opt.colors ? Slot::Primary : Slot::None;
-            Slot detail = opt.colors ? (rng.chance(0.5f) ? Slot::Accent : Slot::Secondary) : Slot::None;
-            if (em.object(design,cx,cy,0.f,1.f,false,false,main,detail,5,14))
+            Slot detail = opt.colors ? Slot::Accent : Slot::None;
+            if (em.object(1820, c.worldX, c.worldY, 0.f, 1.f,
+                          false, false, main, detail, 5, 14)) {
                 ++out.blockDetailCount;
-        }
-        static constexpr int glints[] = {1764,1765,1766,1767,1768};
-        for (auto c : src) {
-            if (em.full()) break;
-            if (!rng.chance(0.12f)) continue;
-            float cx=c.x*CELL+CELL*0.5f, cy=c.y*CELL+CELL*0.5f;
-            em.object(glints[rng.next()%5],cx+(rng.chance(.5f)?-9.f:9.f),
-                cy+(rng.chance(.5f)?-8.f:8.f),0.f,.55f,false,false,
-                opt.colors?Slot::Light:Slot::None,Slot::None,5,15);
+            }
         }
     }
 

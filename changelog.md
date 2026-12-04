@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.1
+- Replaces the incorrect 1861-1885 tiled rock/wood textures with the one-cell Decorative Colored Grid Patterned Square overlay (ID 1820).
+- Places each block overlay at the source block's exact coordinates instead of reconstructing a cell center.
+- Removes random glint clutter from the block-face pass.
+- Adds a regression test for exact source-coordinate alignment.
+
+
 ## v0.3.3
 - Replaces tiny pulsing block marks with larger surface-decoration assets on normal blocks.
 - Reduces top-edge decoration density so platforms are not covered in repeated accents.

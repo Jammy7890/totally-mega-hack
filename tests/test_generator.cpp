@@ -135,10 +135,8 @@ int main(int argc, char** argv) {
 
         bool hasRealSurfaceMotif = false;
         for (auto const& chunk : r.chunks) {
-            for (int id = 1861; id <= 1885; ++id) {
-                if (chunk.find("1," + std::to_string(id) + ",") != std::string::npos)
-                    hasRealSurfaceMotif = true;
-            }
+            if (chunk.find("1,1820,") != std::string::npos)
+                hasRealSurfaceMotif = true;
         }
         if (!hasRealSurfaceMotif) {
             std::printf("block details did not use a native block-design skin\\n");
@@ -153,6 +151,26 @@ int main(int argc, char** argv) {
         if (withDeco.error.size() || withDeco.blockDetailCount != withDeco.sourceCount ||
             withDeco.sourceCount != r.sourceCount) {
             std::printf("existing decoration incorrectly changed block selection\n");
+            ++failures;
+        }
+    }
+
+    // Block skins must preserve the source position rather than snapping to
+    // an inferred x/y + 15 cell center.
+    {
+        std::vector<LayoutObject> one = {{12.5f, 42.25f, Kind::Solid, true}};
+        Options o;
+        o.outlines = false; o.glow = false; o.topDecor = false;
+        o.groundDecor = false; o.hangDecor = false; o.sideDecor = false;
+        o.props = false; o.background = false; o.colors = false;
+        auto r = generate(one, o);
+        bool exactPosition = false;
+        for (auto const& chunk : r.chunks) {
+            if (chunk.find("1,1820,2,12.50,3,42.25") != std::string::npos)
+                exactPosition = true;
+        }
+        if (!r.error.empty() || !exactPosition) {
+            std::printf("block skin was not placed at the source object's exact coordinates\\n");
             ++failures;
         }
     }

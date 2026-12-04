@@ -7,7 +7,7 @@ A free Geometry Dash Geode mod that decorates **levels you already have**. Open 
 - Windows install/update package with automatic backup of the previous version.
 
 - Built for **Geometry Dash 2.2091 + Geode 6.0.0**.
-- Adds a visible motif to **every full-size normal block**, not just occasional edge pieces.
+- Applies a one-cell decorative block-design overlay to **every recognized full-size normal block**, using its exact source coordinates.
 - Foreground block details and edge treatments render on the top decoration layer.
 - Background shapes and shared Theme Colors triggers are off by default, so the first pass focuses on the existing layout and avoids changing existing color channels.
 - Strict generation object cap, and ground decoration is placed under the lowest exposed row instead of inside the floor.
@@ -54,8 +54,8 @@ To decorate only selected blocks, enable **Selected Only** before pressing Decor
 
 ## Safety and limitations
 
-- The generator only adds decoration objects. It does not delete, move, or replace manually placed decoration or normal blocks. The **Block Details** pass is processed first, so it gets priority over optional effects when the object cap is reached.
-- **Block Details** places one main decorative motif on every recognized full-size normal block, plus optional small accents.
+- The generator adds a one-cell decorative block-design overlay to recognized full-size normal blocks at their exact positions. Original solid blocks remain underneath to preserve collision and gameplay.
+- Hand-placed decoration and gameplay objects are left alone. Undo tracking is session-only.
 - Background shapes and Theme Colors are off by default. Enable them only when you want those extra effects.
 - Generated hazards are filtered out before the action completes.
 - The object cap defaults to 20,000 per pass to reduce editor slowdowns.
