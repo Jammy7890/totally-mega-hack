@@ -33,7 +33,7 @@ ToggleDef const kToggles[] = {
     {"Props",         "opt-props",        &autodeco::Options::props,        true},
     {"Background",    "opt-background",   &autodeco::Options::background,   false},
 
-    {"Theme Colors",  "opt-colors",       &autodeco::Options::colors,       false},
+    {"Theme Colors",  "opt-colors",       &autodeco::Options::colors,       true},
     {"Selected Only", "opt-selected",     &autodeco::Options::selectedOnly, false},
     {"Replace Last",  "opt-replace",      &autodeco::Options::replaceLast,  true},
     {"Block Details", "opt-block-details",&autodeco::Options::blockDetails, true},
@@ -97,14 +97,12 @@ void DecoPopup::loadState() {
     // rather than scattering background shapes and changing shared channels.
     // Migrate once so users upgrading from v0.2 do not keep the old saved
     // Background / Theme Colors defaults.
-    if (!mod->getSavedValue<bool>("block-decoration-defaults-v3", false)) {
-        m_opt.blockDetails = true;
-        m_opt.background = false;
-        m_opt.colors = false;
+    if (!mod->getSavedValue<bool>("block-skins-themes-v4", false)) {
+        m_opt.blockDetails = true; m_opt.background = false; m_opt.colors = true;
         mod->setSavedValue<bool>("opt-block-details", true);
         mod->setSavedValue<bool>("opt-background", false);
-        mod->setSavedValue<bool>("opt-colors", false);
-        mod->setSavedValue<bool>("block-decoration-defaults-v3", true);
+        mod->setSavedValue<bool>("opt-colors", true);
+        mod->setSavedValue<bool>("block-skins-themes-v4", true);
     }
     m_opt.seed = randomSeed();
 }

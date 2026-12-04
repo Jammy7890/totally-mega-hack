@@ -135,13 +135,13 @@ int main(int argc, char** argv) {
 
         bool hasRealSurfaceMotif = false;
         for (auto const& chunk : r.chunks) {
-            for (int id : {113, 114, 115, 233, 245}) {
+            for (int id = 1861; id <= 1885; ++id) {
                 if (chunk.find("1," + std::to_string(id) + ",") != std::string::npos)
                     hasRealSurfaceMotif = true;
             }
         }
         if (!hasRealSurfaceMotif) {
-            std::printf("block details did not use a surface decoration\\n");
+            std::printf("block details did not use a native block-design skin\\n");
             ++failures;
         }
 
@@ -156,6 +156,8 @@ int main(int argc, char** argv) {
             ++failures;
         }
     }
+
+    if (presets().size() < 30) { std::printf("theme library too small: %zu\\n", presets().size()); ++failures; }
 
     // Theme Colors off must not reference uninitialized custom channels 981-986.
     {

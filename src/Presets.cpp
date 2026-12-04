@@ -444,15 +444,51 @@ Preset chaosPlaceholder() {
 
 std::vector<Preset> buildAll() {
     std::vector<Preset> v;
-    v.push_back(slaughterhouse());
-    v.push_back(acheron());
-    v.push_back(bloodbath());
-    v.push_back(nineCircles());
-    v.push_back(sonicWave());
-    v.push_back(toxicFactory());
-    v.push_back(frostbite());
-    v.push_back(neonGrid());
-    v.push_back(minimalClean());
+    v.push_back(slaughterhouse()); v.push_back(acheron()); v.push_back(bloodbath());
+    v.push_back(nineCircles()); v.push_back(sonicWave()); v.push_back(toxicFactory());
+    v.push_back(frostbite()); v.push_back(neonGrid()); v.push_back(minimalClean());
+    struct Theme { char const* name; char const* desc; float hue; float sat; size_t base; };
+    static constexpr Theme themes[] = {
+        {"Cyberpunk","Electric violet, hot pink and deep midnight.",.78f,.9f,7},
+        {"Lava Core","Molten orange, ember red and volcanic stone.",.04f,.95f,5},
+        {"Ocean Abyss","Deep ocean blues and sea-glass accents.",.53f,.9f,6},
+        {"Emerald Ruins","Ancient green stone with jade details.",.34f,.85f,2},
+        {"Golden Temple","Warm sandstone, gold and dark bronze.",.12f,.75f,0},
+        {"Cotton Candy","Pastel pink, lavender and soft cyan.",.88f,.45f,8},
+        {"Sunset Drive","Orange sunset fading into purple and rose.",.06f,.85f,4},
+        {"Synthwave","Retro neon cyan and magenta over dark purple.",.82f,.95f,7},
+        {"Haunted Manor","Ghostly grey, blue and spectral green.",.46f,.25f,1},
+        {"Arctic Glass","Glacier blue, white ice and turquoise.",.55f,.45f,6},
+        {"Toxic Slime","Radioactive lime, sickly green and black.",.23f,.95f,5},
+        {"Cherry Blossom","Sakura pink, cream and muted plum.",.94f,.45f,3},
+        {"Desert Dunes","Sand, clay, rust and sun-bleached stone.",.09f,.55f,0},
+        {"Galaxy","Cosmic indigo with nebula pink and star-white.",.70f,.85f,4},
+        {"Mint Circuit","Clean mint green, graphite and white.",.43f,.65f,7},
+        {"Royal Sapphire","Royal blue with silver and violet.",.62f,.85f,2},
+        {"Autumn Forest","Burnt orange, pine green and warm gold.",.10f,.75f,6},
+        {"Candyland","Candy red, blue and bubblegum pink.",.92f,.95f,5},
+        {"Steelworks","Industrial steel, cold blue and warning orange.",.56f,.15f,3},
+        {"Blood Moon","Blackened crimson, dark wine and lunar red.",.98f,.95f,1},
+        {"Pearl","Ivory, champagne and soft silver.",.13f,.12f,8},
+        {"Jungle Temple","Deep jungle green, turquoise and stone.",.39f,.85f,2},
+        {"Inferno","Bright flame orange, ember red and charcoal.",.025f,.98f,0},
+        {"Vaporwave","Dreamy pink, cyan and deep violet.",.86f,.75f,4},
+        {"Mossy Ruins","Weathered stone, moss green and amber.",.25f,.45f,6},
+        {"Black Ice","Near-black navy with icy blue edges.",.58f,.75f,5},
+        {"Prism","Rainbow glass with bright white highlights.",.75f,.8f,3},
+        {"Moonlight","Midnight blue, moon silver and pale cyan.",.60f,.25f,7}
+    };
+    for (auto const& t : themes) {
+        Preset p=v.at(t.base); p.name=t.name; p.description=t.desc;
+        float h=t.hue,s=t.sat;
+        p.palette=Palette{
+            .bg=hsv(h,.65f,.08f),.ground=hsv(h,.55f,.14f),.ground2=hsv(h,.5f,.22f),
+            .line=hsv(h+.48f,.85f,1.f),.layout=hsv(h,.45f,.24f),
+            .primary=hsv(h,.85f,.78f),.secondary=hsv(h+.035f,.75f,.42f),
+            .accent=hsv(h+.48f,.95f,1.f),.dark=hsv(h,.45f,.055f),
+            .light=hsv(h,s*.18f,.96f),.glow=hsv(h+.48f,.9f,1.f)};
+        v.push_back(std::move(p));
+    }
     v.push_back(chaosPlaceholder());
     return v;
 }
@@ -492,8 +528,10 @@ bool isDecoId(int id) {
                 for (auto const& piece : *list) s.insert(piece.id);
         }
         // Register separately generated block-face and micro-detail IDs.
-        for (int id : {113, 114, 115, 233, 245, 1764, 1765, 1766, 1767, 1768})
-            s.insert(id);
+        for (int id : {113,114,115,233,245,1764,1765,1766,1767,1768,
+                       1861,1862,1863,1864,1865,1866,1867,1868,1869,1870,
+                       1871,1872,1873,1874,1875,1876,1877,1878,1879,1880,
+                       1881,1882,1883,1884,1885}) s.insert(id);
         return s;
     }();
     return ids.contains(id);

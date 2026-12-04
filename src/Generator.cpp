@@ -245,40 +245,30 @@ Output generate(std::vector<LayoutObject> const& layout, Options const& opt) {
     int cap = std::max(100, opt.maxObjects);
     Emitter em(opt.baseChannel, opt.editorLayer, cap, opt.colors);
 
-    // ---- 2. On-block decoration: one proper surface detail per normal block ----
-    // Use regular decorative assets rather than tiny pulsing symbols. They sit
-    // on the existing block face and never replace the underlying solid block.
+    // ---- 2. Full-face native block skins ----------------------------------
+    // These native blockDesign objects are non-solid surface overlays. Keep
+    // the original block underneath so collision and gameplay are unchanged.
     if (opt.blockDetails) {
-        static constexpr int kBlockMotifs[] = {113, 114, 115, 233, 245};
-        static constexpr int kMicroMotifs[] = {1764, 1765, 1766, 1767, 1768};
-
-        // First pass: one larger surface detail on every source block.
+        int family = (idx % 7) + 1;
+        int firstDesign = 1861 + (family - 1) * 4;
         for (auto c : src) {
             if (em.full()) break;
             float cx = c.x * CELL + CELL * 0.5f;
             float cy = c.y * CELL + CELL * 0.5f;
-            int motif = kBlockMotifs[rng.next() % (sizeof(kBlockMotifs) / sizeof(kBlockMotifs[0]))];
-            float scale = rng.range(0.68f, 0.92f);
-            Slot main = opt.colors ? (rng.chance(0.5f) ? Slot::Primary : Slot::Accent) : Slot::None;
-            Slot detail = opt.colors ? (rng.chance(0.5f) ? Slot::Secondary : Slot::Light) : Slot::None;
-            if (em.object(motif, cx, cy, 0.f, scale, false, false,
-                          main, detail, 5, 12)) {
+            int design = firstDesign + static_cast<int>(rng.next() % 4);
+            Slot main = opt.colors ? Slot::Primary : Slot::None;
+            Slot detail = opt.colors ? (rng.chance(0.5f) ? Slot::Accent : Slot::Secondary) : Slot::None;
+            if (em.object(design,cx,cy,0.f,1.f,false,false,main,detail,5,14))
                 ++out.blockDetailCount;
-            }
         }
-
-        // Small symbols are optional accents, not the main block decoration.
+        static constexpr int glints[] = {1764,1765,1766,1767,1768};
         for (auto c : src) {
             if (em.full()) break;
-            if (!rng.chance(0.28f)) continue;
-            float cx = c.x * CELL + CELL * 0.5f;
-            float cy = c.y * CELL + CELL * 0.5f;
-            int micro = kMicroMotifs[rng.next() % (sizeof(kMicroMotifs) / sizeof(kMicroMotifs[0]))];
-            float dx = rng.chance(0.5f) ? -7.f : 7.f;
-            float dy = rng.chance(0.5f) ? -7.f : 7.f;
-            em.object(micro, cx + dx, cy + dy, 0.f, rng.range(0.65f, 0.88f),
-                      false, false, opt.colors ? Slot::Light : Slot::None,
-                      opt.colors ? Slot::Light : Slot::None, 5, 13);
+            if (!rng.chance(0.12f)) continue;
+            float cx=c.x*CELL+CELL*0.5f, cy=c.y*CELL+CELL*0.5f;
+            em.object(glints[rng.next()%5],cx+(rng.chance(.5f)?-9.f:9.f),
+                cy+(rng.chance(.5f)?-8.f:8.f),0.f,.55f,false,false,
+                opt.colors?Slot::Light:Slot::None,Slot::None,5,15);
         }
     }
 

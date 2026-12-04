@@ -8,9 +8,9 @@
 	},
 	"id": "jammy.autodeco",
 	"name": "Auto Deco",
-	"version": "v0.3.3",
+	"version": "v0.4.0",
 	"developer": "Jammy7890",
-	"description": "Procedural decoration for every normal block in Geometry Dash 2.2091 levels, with install/update support.",
+	"description": "Full-face Geometry Dash block skins, 38 visual themes, and procedural decoration for existing levels.",
 	"tags": [
 		"editor",
 		"utility",
