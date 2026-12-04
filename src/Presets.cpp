@@ -23,6 +23,8 @@
 namespace autodeco {
 namespace {
 
+Rgb hsv(float h, float s, float v);
+
 constexpr Rgb rgb(int r, int g, int b) {
     return Rgb{static_cast<uint8_t>(r), static_cast<uint8_t>(g), static_cast<uint8_t>(b)};
 }
